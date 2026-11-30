@@ -1,0 +1,31 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+spring:
+  application:
+    name: lab-booking
+  datasource:
+    url: ${LAB_DB_URL:jdbc:mysql://127.0.0.1:3307/lab_booking?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai}
+    username: ${LAB_DB_USER:lab_app}
+    password: ${LAB_DB_PASSWORD}
+  sql:
+    init:
+      mode: never
+  jackson:
+    time-zone: Asia/Shanghai
+lab:
+  demo-password: ${LAB_DEMO_PASSWORD:}
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  sql:
+    init:
+      mode: always

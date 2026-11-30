@@ -1,0 +1,24 @@
+.tools/
+.local/
+node_modules/
+dist/
+target/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+.impeccable/review/
+
+# Course submission documents stay local.
+/deliverables/
+/docs/
+/prototype/
+*.docx
+*.doc
+*.pdf
+*.zip
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
