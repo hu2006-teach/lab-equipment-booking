@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS lab_membership (
+  user_id BIGINT PRIMARY KEY,
+  state VARCHAR(12) NOT NULL,
+  note VARCHAR(500) NOT NULL DEFAULT '',
+  FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE,
+  CHECK (state IN ('PENDING','APPROVED','REJECTED'))
+);
+
+CREATE TABLE IF NOT EXISTS member_action (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  actor_id BIGINT NOT NULL,
+  action_name VARCHAR(30) NOT NULL,
+  note VARCHAR(500) NOT NULL,
+  occurred_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES app_user(id),
+  FOREIGN KEY (actor_id) REFERENCES app_user(id)
+);
+
+CREATE TABLE IF NOT EXISTS recovery_code (
+  user_id BIGINT PRIMARY KEY,
+  digest CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE
+);

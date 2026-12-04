@@ -8,6 +8,8 @@ server:
         http-only: true
         same-site: lax
 spring:
+  flyway:
+    enabled: false
   application:
     name: lab-booking
   datasource:
@@ -17,6 +19,7 @@ spring:
   sql:
     init:
       mode: never
+      schema-locations: classpath:db/migration/V1__booking.sql,classpath:db/migration/V2__membership.sql
   jackson:
     time-zone: Asia/Shanghai
 lab:

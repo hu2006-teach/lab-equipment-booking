@@ -13,10 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class ApiController {
     private final JdbcTemplate jdbc;
-    public ApiController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final MembershipService members;
+    public ApiController(JdbcTemplate jdbc, MembershipService members) { this.jdbc = jdbc; this.members=members; }
 
     @GetMapping("/health")
-    public Map<String, String> health() { return Map.of("status", "UP"); }
+    public Map<String, String> health() { jdbc.queryForObject("SELECT 1", Integer.class); return Map.of("status", "UP"); }
 
     @GetMapping("/auth/csrf")
     public Map<String, String> csrf(CsrfToken token) {
@@ -25,7 +26,7 @@ public class ApiController {
 
     @GetMapping("/auth/me")
     public Map<String, Object> me(Authentication authentication) {
-        return Map.of("username", authentication.getName(), "roles",
+        return Map.of("username", authentication.getName(), "membership", members.status(authentication.getName()), "roles",
             authentication.getAuthorities().stream().map(Object::toString).toList());
     }
 

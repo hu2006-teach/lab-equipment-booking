@@ -46,7 +46,7 @@ async function actor(username,secret,withPage=false){
  await signIn(context,username,secret)
  if(!withPage)return {context}
  const page=await context.newPage();page.on('pageerror',error=>pageErrors.push(sanitize(error.message)))
- await page.goto(base);await page.getByRole('heading',{name:'发现可用的实验设备',exact:true}).waitFor()
+ await page.goto(base);await page.getByRole('heading',{name:'设备资源',exact:true}).waitFor()
  return {context,page}
 }
 async function settings(who){
@@ -69,7 +69,7 @@ async function backAtSignIn(who,username){
 async function signInPage(who,username,secret){
  await who.page.locator('#username').fill(username);await who.page.locator('#password').fill(secret)
  await who.page.getByRole('button',{name:'登录',exact:true}).click()
- await who.page.getByRole('heading',{name:'发现可用的实验设备',exact:true}).waitFor()
+ await who.page.getByRole('heading',{name:'设备资源',exact:true}).waitFor()
 }
 async function failSignIn(username,secret){
  const isolated=await browser.newContext()

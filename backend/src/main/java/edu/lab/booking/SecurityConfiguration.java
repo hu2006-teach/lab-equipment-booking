@@ -63,6 +63,12 @@ public class SecurityConfiguration {
                     var current=jdbc.query(AUTH_SELECT+" WHERE u.id=?",(rs,n)->new DatabaseUser(rs.getLong("id"),rs.getLong("credential_version"),rs.getString("username"),rs.getString("password_hash"),rs.getBoolean("enabled"),rs.getString("effective_role")),original.id()).stream().findFirst()
                         .orElseThrow(()->new UsernameNotFoundException("Account not found"));
                     if(!current.isEnabled()||current.version()!=original.version())throw new UsernameNotFoundException("Account disabled or credentials changed");
+                    String path=request.getRequestURI().substring(request.getContextPath().length());
+                    if (!java.util.Set.of("/api/auth/me","/api/auth/csrf","/api/auth/logout","/api/auth/recover").contains(path)
+                        && jdbc.queryForObject("SELECT COUNT(*) FROM lab_membership WHERE user_id=? AND state<>'APPROVED'",Long.class,current.id())>0) {
+                        response.setStatus(403);
+                        return;
+                    }
                     var refreshed=UsernamePasswordAuthenticationToken.authenticated(current,null,current.getAuthorities());
                     refreshed.setDetails(auth.getDetails());
                     context.setAuthentication(refreshed);
@@ -80,7 +86,7 @@ public class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http,JdbcTemplate jdbc) throws Exception {
         // Keep CSRF protection for cookie sessions. The Vue client fetches a token before each write.
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/register").permitAll()
+                .requestMatchers("/api/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/register", "/api/auth/recover").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/teacher/**").hasAnyRole("TEACHER","ADMIN")
                 .anyRequest().authenticated())

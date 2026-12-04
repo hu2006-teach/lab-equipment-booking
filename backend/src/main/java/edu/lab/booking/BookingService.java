@@ -81,9 +81,11 @@ public class BookingService {
         if (start == null || end == null || !start.isAfter(now()) || !end.isAfter(start))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "开始时间须晚于当前时间，结束时间须晚于开始时间");
         String cleanPurpose = text(purpose, 500, "用途");
+        Long userId = jdbc.queryForObject("SELECT id FROM app_user WHERE username=? AND enabled=true FOR UPDATE",Long.class,username);
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM lab_membership WHERE user_id=? AND state<>'APPROVED'", Long.class,userId)>0)
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"成员资格需经管理员核准");
         require("AVAILABLE".equals(lockEquipment(equipmentId)), "设备维护或停用中，不能预约");
         noConflict(equipmentId, start, end, -1);
-        Long userId = jdbc.queryForObject("SELECT id FROM app_user WHERE username=?", Long.class, username);
         var key=new GeneratedKeyHolder();
         jdbc.update(connection->{
             var ps=connection.prepareStatement("INSERT INTO booking(user_id,equipment_id,start_time,end_time,purpose,status,created_at) VALUES (?,?,?,?,?,'PENDING',?)",new String[]{"id"});

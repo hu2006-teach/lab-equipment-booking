@@ -13,7 +13,7 @@ const stamp=Date.now(),purpose='课程全流程验证 '+stamp,code='COURSE-'+sta
 const local=d=>new Date(d.getTime()+28800000).toISOString().slice(0,19)
 const execute=promisify(execFile)
 const pass=x=>{checks.push(x);console.log('PASS '+x)}
-async function login(name){const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);await page.locator('#username').fill(name);await page.locator('#password').fill(secrets.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor();return {context,page}}
+async function login(name){const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);await page.locator('#username').fill(name);await page.locator('#password').fill(secrets.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'设备资源'}).waitFor();return {context,page}}
 async function write(context,url,data,method='POST'){const csrf=await(await context.request.get(base+'/api/auth/csrf')).json();return context.request.fetch(base+'/api'+url,{method,headers:{[csrf.headerName]:csrf.token},data})}
 async function json(context,url){const response=await context.request.get(base+'/api'+url);assert.equal(response.status(),200,url);return response.json()}
 try{
@@ -40,7 +40,7 @@ try{
  const downloadWait=admin.page.waitForEvent('download');await admin.page.getByRole('button',{name:'下载 SVG 标签',exact:true}).click();const download=await downloadWait;await download.saveAs(fileURLToPath(new URL('asset-label.svg',output)))
  const svg=await readFile(new URL('asset-label.svg',output),'utf8');assert(svg.includes('<svg')&&svg.includes('<path')&&svg.includes(code))
  const popupWait=admin.page.waitForEvent('popup');await admin.page.getByRole('button',{name:'打印标签',exact:true}).click();const popup=await popupWait;await popup.getByRole('button',{name:'打印此标签',exact:true}).waitFor();await popup.close()
- await student.page.goto(label);await student.page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor();assert.equal(await student.page.locator('#search').inputValue(),code)
+ await student.page.goto(label);await student.page.getByRole('heading',{name:'设备资源'}).waitFor();assert.equal(await student.page.locator('#search').inputValue(),code)
  pass('真实二维码 SVG 下载、打印预览和扫码入口定位')
  await student.page.getByRole('button',{name:'申请预约',exact:true}).click()
  const tomorrow=new Date(Date.now()+86400000)
@@ -48,7 +48,7 @@ try{
  await student.page.getByLabel('实验用途',{exact:true}).fill(purpose)
  const teachers=await json(student.context,'/teachers'),teacherId=teachers.find(t=>t.username==='teacher').id
  await student.page.getByLabel('审核教师',{exact:true}).selectOption(String(teacherId))
- await student.page.getByRole('button',{name:'确认提交',exact:true}).click();await student.page.getByRole('status').filter({hasText:'操作成功'}).waitFor()
+ await student.page.getByRole('button',{name:'提交预约',exact:true}).click();await student.page.getByRole('status').filter({hasText:'操作成功'}).waitFor()
  let bookings=await json(student.context,'/bookings'),booking=bookings.find(b=>b.purpose===purpose)
  assert.equal((await write(admin.context,`/admin/bookings/${booking.id}/review`,{approve:true,note:'绕过教师测试'})).status(),409)
  pass('学生页面按时段预约，管理员不能跳过教师审核')
@@ -57,7 +57,7 @@ try{
  await teacherCard.getByRole('button',{name:'教师通过',exact:true}).click();await teacher.page.getByLabel('审核意见',{exact:true}).fill('同意开展课程实验')
  await teacher.page.getByRole('button',{name:'确认提交',exact:true}).click();await teacher.page.getByRole('status').filter({hasText:'操作已保存'}).waitFor()
  await admin.page.getByRole('button',{name:'预约管理',exact:true}).click();await admin.page.getByRole('button',{name:'刷新记录',exact:true}).click()
- const adminCard=admin.page.locator('article').filter({hasText:purpose});await adminCard.getByRole('button',{name:'通过',exact:true}).click();await admin.page.getByRole('button',{name:'确认提交',exact:true}).click();await adminCard.getByText('已通过',{exact:true}).waitFor()
+ const adminCard=admin.page.locator('article').filter({hasText:purpose});await adminCard.getByRole('button',{name:'通过',exact:true}).click();await admin.page.getByRole('button',{name:'确认通过',exact:true}).click();await adminCard.getByText('已通过',{exact:true}).waitFor()
  assert.equal((await json(student.context,'/bookings')).find(b=>b.id===booking.id).status,'APPROVED')
  assert.equal((await write(student.context,'/bookings',{equipmentId:device.id,startTime:booking.startTime,endTime:booking.endTime,purpose:'重叠拒绝 '+stamp,teacherId})).status(),409)
  const slots=await json(student.context,`/equipment/${device.id}/availability?date=${booking.startTime.slice(0,10)}`);assert.equal(slots.slots.length,1)

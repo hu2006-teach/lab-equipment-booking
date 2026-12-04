@@ -13,7 +13,7 @@ async function login(context,username){
   const page=await context.newPage();await page.goto(base)
   await page.locator('#username').fill(username);await page.locator('#password').fill(secrets.demoPassword)
   await page.getByRole('button',{name:'登录',exact:true}).click()
-  await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor();return page
+  await page.getByRole('heading',{name:'设备资源'}).waitFor();return page
 }
 async function write(context,path,data,method='POST'){
   const csrf=await (await context.request.get(base+'/api/auth/csrf')).json()
@@ -33,7 +33,7 @@ try{
   const code='VERIFY-'+stamp
   await adminPage.getByRole('button',{name:'新增设备',exact:true}).click()
   for(const [label,value] of Object.entries({'设备编号':code,'设备名称':'联调验证设备 '+stamp,'分类':'测试资源','位置':'联调实验室'}))await adminPage.getByLabel(label,{exact:true}).fill(value)
-  await adminPage.getByRole('button',{name:'确认提交'}).click()
+  await adminPage.getByRole('button',{name:'保存设备'}).click()
   await adminPage.getByRole('status').filter({hasText:'操作成功'}).waitFor()
   const equipment=await (await student.request.get(base+'/api/equipment')).json()
   const device=equipment.find(e=>e.code===code);assert(device)
@@ -46,7 +46,7 @@ try{
   await studentPage.getByLabel('结束时间').fill(localTime(new Date(future.getTime()+3600000)).slice(0,16))
   const browserPurpose='浏览器联调：未来时间预约 '+stamp
   await studentPage.getByLabel('实验用途').fill(browserPurpose)
-  await studentPage.getByRole('button',{name:'确认提交'}).click()
+  await studentPage.getByRole('button',{name:'提交预约'}).click()
   await studentPage.getByRole('status').filter({hasText:'操作成功'}).waitFor()
   await check('学生通过页面提交并查看预约',async()=>assert(await studentPage.getByText('用途：'+browserPurpose,{exact:true}).isVisible()))
   let records=await (await student.request.get(base+'/api/bookings')).json()

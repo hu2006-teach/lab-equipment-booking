@@ -15,7 +15,7 @@ public class RoleService {
     private static final String ROLE_SQL = "COALESCE(p.role,CASE WHEN u.role='ADMIN' THEN 'ADMIN' ELSE 'STUDENT' END)";
     public RoleService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    public record UserSummary(long id, String username, String role, boolean enabled) {}
+    public record UserSummary(long id, String username, String role, boolean enabled, String membership) {}
     public record Teacher(long id, String username) {}
 
     public String effectiveRole(String username) {
@@ -31,8 +31,8 @@ public class RoleService {
     }
 
     public List<UserSummary> listUsers() {
-        return jdbc.query("SELECT u.id,u.username," + ROLE_SQL + " AS effective_role,u.enabled FROM app_user u LEFT JOIN user_profile p ON p.user_id=u.id ORDER BY u.id",
-            (rs,row) -> new UserSummary(rs.getLong("id"),rs.getString("username"),rs.getString("effective_role"),rs.getBoolean("enabled")));
+        return jdbc.query("SELECT u.id,u.username," + ROLE_SQL + " AS effective_role,u.enabled,COALESCE(m.state,'APPROVED') AS membership FROM app_user u LEFT JOIN lab_membership m ON m.user_id=u.id LEFT JOIN user_profile p ON p.user_id=u.id ORDER BY u.id",
+            (rs,row) -> new UserSummary(rs.getLong("id"),rs.getString("username"),rs.getString("effective_role"),rs.getBoolean("enabled"),rs.getString("membership")));
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
@@ -46,6 +46,7 @@ public class RoleService {
         var targets = jdbc.query("SELECT username FROM app_user WHERE id=?", (rs,row) -> rs.getString(1),targetId);
         if (targets.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"用户不存在");
         var existing=listUsers().stream().filter(u->u.id()==targetId).findFirst().orElseThrow();
+        BookingService.require(existing.enabled() && existing.membership().equals("APPROVED"),"请先核准并启用该成员");
         if (existing.role().equals("TEACHER") && !requestedRole.equals("TEACHER")) {
             Long pending=jdbc.queryForObject("SELECT COUNT(*) FROM booking_approval a JOIN booking b ON b.id=a.booking_id WHERE a.teacher_id=? AND a.teacher_decision='PENDING' AND b.status='PENDING'",Long.class,targetId);
             BookingService.require(pending==0,"该教师仍有待审核预约，请先完成审核或取消相关申请，再调整角色");

@@ -42,10 +42,11 @@ public class RegistrationController {
             jdbc.update("INSERT INTO app_user(username,password_hash,role,enabled) VALUES (?,?,'USER',true)",
                 username, encoder.encode(password));
             Long id=jdbc.queryForObject("SELECT id FROM app_user WHERE username=?",Long.class,username);
+            jdbc.update("INSERT INTO lab_membership(user_id,state,note) VALUES (?,'PENDING','')",id);
             jdbc.update("INSERT INTO account_alias(username,user_id) VALUES (?,?)",username,id);
         } catch (DuplicateKeyException error) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "该账号已被注册，请更换账号");
         }
-        return Map.of("username", username, "message", "注册成功，请使用新账号登录");
+        return Map.of("username", username, "message", "注册成功，登录后可查看成员审核进度");
     }
 }

@@ -25,7 +25,7 @@ try{
  await page.getByRole('button',{name:'已有账号，返回登录',exact:true}).click()
  await page.locator('#username').fill('admin');await page.locator('#password').fill(secrets.demoPassword)
  await page.getByRole('button',{name:'登录',exact:true}).click()
- await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor()
+ await page.getByRole('heading',{name:'设备资源'}).waitFor()
  await page.setViewportSize({width:1440,height:1000})
  const data=await(await page.request.get(base+'/api/equipment')).json()
  assert.equal(await page.locator('.equipment-card').count(),data.length)

@@ -1,4 +1,4 @@
-param([switch]$Build)
+param([switch]$Build, [switch]$OpenBrowser)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'use-tools.ps1')
 $projectRoot = Split-Path $PSScriptRoot -Parent
@@ -42,4 +42,17 @@ foreach ($service in @(@{name='backend';port=8080},@{name='frontend';port=5173})
         -RedirectStandardError (Join-Path $projectRoot ".local/$($service.name).stderr.log")
     Set-Content -LiteralPath (Join-Path $projectRoot ".local/$($service.name).pid") -Value $process.Id
 }
-Write-Host 'Open http://127.0.0.1:5173 after the backend finishes starting. Logs are in .local.'
+$url = 'http://127.0.0.1:5173'
+for ($attempt = 0; $attempt -lt 45; $attempt++) {
+    try {
+        $page = Invoke-WebRequest "$url/" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+        $health = Invoke-RestMethod "$url/api/health" -TimeoutSec 2 -ErrorAction Stop
+        if ($page.Content -match 'LabSpace' -and $health.status -eq 'UP') {
+            Write-Host "Ready: $url"
+            if ($OpenBrowser) { Start-Process $url }
+            return
+        }
+    } catch { }
+    Start-Sleep -Seconds 1
+}
+throw "LabSpace did not become ready at $url. Check ports 5173 and 8080 and the logs in $projectRoot\.local."

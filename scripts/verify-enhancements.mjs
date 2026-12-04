@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 const base='http://127.0.0.1:5173',secrets=JSON.parse(await readFile(new URL('../.local/development-secrets.json',import.meta.url),'utf8'))
 const browser=await chromium.launch({channel:'msedge',headless:true}),checks=[]
-async function login(context,name){const page=await context.newPage();await page.goto(base);await page.locator('#username').fill(name);await page.locator('#password').fill(secrets.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor();return page}
+async function login(context,name){const page=await context.newPage();await page.goto(base);await page.locator('#username').fill(name);await page.locator('#password').fill(secrets.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'设备资源'}).waitFor();return page}
 async function post(context,path,data){const csrf=await(await context.request.get(base+'/api/auth/csrf')).json();return context.request.post(base+'/api'+path,{headers:{[csrf.headerName]:csrf.token},data})}
 function pass(name){checks.push(name);console.log('PASS '+name)}
 try{

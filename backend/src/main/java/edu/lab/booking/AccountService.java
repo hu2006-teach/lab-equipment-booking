@@ -80,6 +80,7 @@ public class AccountService {
         }
         if(jdbc.update("UPDATE account_security SET credential_version=credential_version+1 WHERE user_id=?",id)==0)
             jdbc.update("INSERT INTO account_security(user_id,credential_version) VALUES (?,1)",id);
+        jdbc.update("DELETE FROM recovery_code WHERE user_id=?",id);
         // User ids keep reservation/teacher ownership stable. String audit fields stay as snapshots;
         // account_alias preserves their original owner's identity even for requests already in flight.
         return new Account(id,username,row.role());

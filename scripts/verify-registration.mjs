@@ -14,7 +14,7 @@ try{
   await page.getByRole('status').filter({hasText:'注册成功'}).waitFor()
   await page.getByLabel('密码',{exact:true}).fill(password)
   await page.getByRole('button',{name:'登录',exact:true}).click()
-  await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor()
+  await page.getByRole('heading',{name:'设备资源'}).waitFor()
   const me=await (await context.request.get('http://127.0.0.1:5173/api/auth/me')).json()
   assert.equal(me.username,username);assert.deepEqual(me.roles,['ROLE_USER'])
   assert.equal(await page.getByRole('button',{name:'新增设备',exact:true}).count(),0)

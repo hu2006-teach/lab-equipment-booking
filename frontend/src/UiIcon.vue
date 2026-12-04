@@ -1,6 +1,13 @@
 <script setup>
 defineProps({ name: String, size: { type: [Number, String], default: 20 } })
 const paths = {
+ signal:'M2 13h4l3-8 5 15 3-10 2 3h3',
+ chart:'M3 3v18h18 M7 16v-5 M12 16V6 M17 16v-8',
+ users:'M16 20v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a3.5 3.5 0 0 1 0 7 M18 15a4 4 0 0 1 3 4v1',
+ settings:'M3 6h6 M13 6h8 M3 12h11 M18 12h3 M3 18h3 M10 18h11 M9 4v4 M15 10v4 M7 16v4',
+ menu:'M3 6h18 M3 12h18 M3 18h18',
+ close:'M6 6l12 12 M18 6 6 18',
+ up:'M12 19V5 M6 11l6-6 6 6',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  box:'m12 3 9 5-9 5-9-5 9-5Z M3 8v9l9 5 9-5V8 M12 13v9 M7.5 5.5l9 5',
  calendar:'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z M7 14h3 M14 14h3 M7 18h3',

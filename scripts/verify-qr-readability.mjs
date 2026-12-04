@@ -8,7 +8,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true})
 function decode(buffer){const {data,width,height}=pngjs.PNG.sync.read(buffer);return jsQR(new Uint8ClampedArray(data),width,height)?.data}
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}})
- await page.goto('http://127.0.0.1:5173');await page.locator('#username').fill('admin');await page.locator('#password').fill(secret.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'发现可用的实验设备'}).waitFor()
+ await page.goto('http://127.0.0.1:5173');await page.locator('#username').fill('admin');await page.locator('#password').fill(secret.demoPassword);await page.getByRole('button',{name:'登录',exact:true}).click();await page.getByRole('heading',{name:'设备资源'}).waitFor()
  const assets=await(await page.request.get('http://127.0.0.1:5173/api/assets')).json(),asset=assets[0],expected=`http://127.0.0.1:5173/?equipment=${asset.id}`
  await page.getByRole('button',{name:'设备台账',exact:true}).click();await page.getByLabel('检索台账',{exact:true}).fill(asset.code);await page.getByRole('button',{name:'二维码标签',exact:true}).click()
  await page.getByRole('button',{name:'下载 SVG 标签',exact:true}).waitFor()
